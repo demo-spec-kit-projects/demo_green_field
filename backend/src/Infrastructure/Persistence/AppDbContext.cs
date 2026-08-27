@@ -38,6 +38,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, TenantS
         });
 
         modelBuilder.Entity<Tenant>().HasQueryFilter(item => scope.IsPlatformScope || scope.TenantIds.Contains(item.Id));
+        modelBuilder.Entity<User>().HasQueryFilter(item => scope.IsPlatformScope || TenantMemberships.Any(membership => membership.UserId == item.Id && scope.TenantIds.Contains(membership.TenantId)));
         modelBuilder.Entity<TenantMembership>().HasQueryFilter(item => scope.IsPlatformScope || scope.TenantIds.Contains(item.TenantId));
         modelBuilder.Entity<Role>().HasQueryFilter(item => scope.IsPlatformScope || item.TenantId == null || scope.TenantIds.Contains(item.TenantId.Value));
         modelBuilder.Entity<RoleAssignment>().HasQueryFilter(item => scope.IsPlatformScope || item.TenantId == null || scope.TenantIds.Contains(item.TenantId.Value));

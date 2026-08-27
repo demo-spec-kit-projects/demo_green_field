@@ -8,6 +8,9 @@ using Api.ProblemDetails;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Application.Common;
+using Application.Users;
+using Api.Users;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,8 +38,12 @@ builder.Services.AddDbContext<AppDbContext>((serviceProvider, options) =>
 		IdentityContext.FromClaims(serviceProvider.GetRequiredService<IHttpContextAccessor>().HttpContext?.User ?? new System.Security.Claims.ClaimsPrincipal()));
 	builder.Services.AddScoped<IMfaCapabilityAdapter, ClaimsMfaCapabilityAdapter>();
 	builder.Services.AddScoped<AuthorizationEvaluator>();
+	builder.Services.AddScoped<CommandTransaction>();
+	builder.Services.AddScoped<IdempotencyService>();
+	builder.Services.AddScoped<ConcurrencyService>();
 	builder.Services.AddScoped<AuditOutboxRepository>();
 	builder.Services.AddScoped<AuditWriter>();
+	builder.Services.AddScoped<UserLifecycleService>();
 	builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
@@ -49,5 +56,6 @@ app.UseMiddleware<ProblemDetailsMiddleware>();
 app.UseMiddleware<AuthorizationMiddleware>();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+app.MapUserEndpoints();
 
 app.Run();

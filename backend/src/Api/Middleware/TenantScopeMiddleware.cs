@@ -22,10 +22,6 @@ public sealed class TenantScopeMiddleware(RequestDelegate next)
             if (tenantIds.Length > 0) scope.SetTenantScope(tenantIds);
             else scope.SetPlatformScope();
         }
-        else if (identity.Roles.Contains(AdministrativeRole.PlatformAdmin) || identity.Roles.Contains(AdministrativeRole.SystemAdmin))
-        {
-            scope.SetPlatformScope();
-        }
         else
         {
             var tenantIds = context.User.FindAll("tenant_id")

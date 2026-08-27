@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Application.Common;
+using Application.Users;
 
 namespace Api.ProblemDetails;
 
@@ -16,8 +18,22 @@ public sealed class ProblemDetailsMiddleware(RequestDelegate next, ILogger<Probl
             if (context.Response.HasStarted) throw;
 
             context.Response.Clear();
-            context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-            await Write(context, "INTERNAL_ERROR", "Request failed.");
+            var (status, code, detail) = exception switch
+            {
+                UserOperationException operation => (operation.Code switch
+                {
+                    ErrorCodes.Forbidden => StatusCodes.Status403Forbidden,
+                    ErrorCodes.NotFound => StatusCodes.Status404NotFound,
+                    ErrorCodes.Conflict => StatusCodes.Status409Conflict,
+                    _ => StatusCodes.Status422UnprocessableEntity
+                }, operation.Code, operation.Message),
+                IdempotencyConflictException => (StatusCodes.Status409Conflict, ErrorCodes.Conflict, exception.Message),
+                InvalidOperationException => (StatusCodes.Status409Conflict, ErrorCodes.Conflict, exception.Message),
+                ArgumentException => (StatusCodes.Status422UnprocessableEntity, ErrorCodes.Validation, exception.Message),
+                _ => (StatusCodes.Status500InternalServerError, "INTERNAL_ERROR", "Request failed.")
+            };
+            context.Response.StatusCode = status;
+            await Write(context, code, detail);
         }
     }
 

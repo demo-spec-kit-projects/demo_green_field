@@ -26,11 +26,12 @@ public sealed class IdempotencyService
             if (persisted is not null)
             {
                 if (!string.Equals(persisted.RequestHash, requestHash, StringComparison.Ordinal)) throw new IdempotencyConflictException("Idempotency key was reused with a different payload.");
-                return new IdempotencyRecord(key, actorId, operationName, requestHash, persisted.CreatedAt, persisted.ExpiresAt - persisted.CreatedAt);
+                var existingRecord = new IdempotencyRecord(key, actorId, operationName, requestHash, persisted.CreatedAt, persisted.ExpiresAt - persisted.CreatedAt);
+                if (persisted.Status == "completed" && persisted.ResponseReference is not null) existingRecord.Complete(persisted.ResponseReference);
+                return existingRecord;
             }
 
             db.IdempotencyEntries.Add(new IdempotencyEntry(actorId, operationName, key, requestHash, DateTimeOffset.UtcNow));
-            db.SaveChanges();
         }
         if (records.TryAdd(identity, record)) return record;
 
@@ -41,5 +42,14 @@ public sealed class IdempotencyService
         }
 
         return existing;
+    }
+
+    public void Complete(Guid actorId, string operationName, string key, string responseReference)
+    {
+        if (db is not null)
+        {
+            var entry = db.IdempotencyEntries.Single(item => item.ActorId == actorId && item.OperationName == operationName && item.Key == key);
+            entry.Complete(responseReference);
+        }
     }
 }

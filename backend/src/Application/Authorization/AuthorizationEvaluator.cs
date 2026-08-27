@@ -1,12 +1,14 @@
 using Domain.Authorization;
 using Domain.Roles;
 using Infrastructure.Identity;
+using Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 namespace Application.Authorization;
 
 public sealed record AuthorizationRequest(string Resource, string Action, Guid? TenantId);
 
-public sealed class AuthorizationEvaluator(IdentityContext identity)
+public sealed class AuthorizationEvaluator(IdentityContext identity, AppDbContext? db = null)
 {
     public bool IsAllowed(AuthorizationRequest request, IEnumerable<(RoleType RoleType, Guid? TenantId, IReadOnlyCollection<Permission> Permissions)> grants)
     {
@@ -22,6 +24,25 @@ public sealed class AuthorizationEvaluator(IdentityContext identity)
 
         return grants.Any(grant => IsGrantInScope(grant, request)
             && grant.Permissions.Any(permission => permission.Resource == request.Resource && permission.Action == request.Action));
+    }
+
+    public async Task<IReadOnlyList<(RoleType RoleType, Guid? TenantId, IReadOnlyCollection<Permission> Permissions)>> LoadGrantsAsync(CancellationToken cancellationToken = default)
+    {
+        if (db is null || !identity.IsAuthenticated) return [];
+
+        var assignments = await (
+            from assignment in db.RoleAssignments
+            join role in db.Roles on assignment.RoleId equals role.Id
+            join rolePermission in db.RolePermissions on role.Id equals rolePermission.RoleId
+            join permission in db.Permissions on rolePermission.PermissionId equals permission.Id
+            where assignment.PrincipalId == identity.ActorId && assignment.RevokedAt == null && role.Status == RoleStatus.Active
+            select new { role.RoleType, role.TenantId, Permission = permission }
+        ).ToListAsync(cancellationToken);
+
+        return assignments
+            .GroupBy(item => (item.RoleType, item.TenantId))
+            .Select(group => (group.Key.RoleType, group.Key.TenantId, (IReadOnlyCollection<Permission>)group.Select(item => item.Permission).ToArray()))
+            .ToArray();
     }
 
     private bool IsGrantInScope((RoleType RoleType, Guid? TenantId, IReadOnlyCollection<Permission> Permissions) grant, AuthorizationRequest request)
