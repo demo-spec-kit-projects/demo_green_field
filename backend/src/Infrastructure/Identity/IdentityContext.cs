@@ -25,6 +25,7 @@ public sealed class IdentityContext
     public bool MfaAuthenticated { get; }
     public DateTimeOffset? ReauthenticatedAt { get; }
     public bool IsAdministrative => Roles.Count > 0;
+    public bool IsReauthenticated(DateTimeOffset now, TimeSpan ttl) => ReauthenticatedAt.HasValue && now - ReauthenticatedAt.Value <= ttl;
 
     public static IdentityContext FromClaims(ClaimsPrincipal principal)
     {

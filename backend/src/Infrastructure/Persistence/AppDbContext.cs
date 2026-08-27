@@ -20,6 +20,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, TenantS
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
     public DbSet<RoleAssignment> RoleAssignments => Set<RoleAssignment>();
     public DbSet<AuditOutboxRecord> AuditOutbox => Set<AuditOutboxRecord>();
+    public DbSet<IdempotencyEntry> IdempotencyEntries => Set<IdempotencyEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -29,11 +30,19 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, TenantS
             entity.Property(item => item.Payload).IsRequired();
             entity.HasIndex(item => item.PublishedAt);
         });
+        modelBuilder.Entity<IdempotencyEntry>(entity =>
+        {
+            entity.HasKey(item => item.Id);
+            entity.HasIndex(item => new { item.ActorId, item.OperationName, item.Key }).IsUnique();
+            entity.Property(item => item.Status).IsRequired();
+        });
 
         modelBuilder.Entity<Tenant>().HasQueryFilter(item => scope.IsPlatformScope || scope.TenantIds.Contains(item.Id));
         modelBuilder.Entity<TenantMembership>().HasQueryFilter(item => scope.IsPlatformScope || scope.TenantIds.Contains(item.TenantId));
         modelBuilder.Entity<Role>().HasQueryFilter(item => scope.IsPlatformScope || item.TenantId == null || scope.TenantIds.Contains(item.TenantId.Value));
         modelBuilder.Entity<RoleAssignment>().HasQueryFilter(item => scope.IsPlatformScope || item.TenantId == null || scope.TenantIds.Contains(item.TenantId.Value));
+        modelBuilder.Entity<Permission>().HasQueryFilter(item => scope.IsPlatformScope || item.ScopeType == "platform" || item.ScopeType == "resource" || scope.TenantIds.Contains(Guid.Parse(item.ScopeValue)));
+        modelBuilder.Entity<RolePermission>().HasQueryFilter(item => scope.IsPlatformScope || item.Permission.ScopeType == "platform" || item.Permission.ScopeType == "resource" || scope.TenantIds.Contains(Guid.Parse(item.Permission.ScopeValue)));
 
         modelBuilder.Entity<Tenant>(entity =>
         {

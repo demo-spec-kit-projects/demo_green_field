@@ -1,4 +1,5 @@
 using Application.Authorization;
+using Api.Authorization;
 
 namespace Api.Middleware;
 
@@ -6,10 +7,16 @@ public sealed class AuthorizationMiddleware(RequestDelegate next)
 {
     public async Task InvokeAsync(HttpContext context, AuthorizationEvaluator evaluator)
     {
-        if (context.Request.Path.StartsWithSegments("/api") && !evaluator.IsAllowed(new AuthorizationRequest("users", "read", null), []))
+        var requirement = context.GetEndpoint()?.Metadata.GetMetadata<RequireAuthorizationAttribute>();
+        if (requirement is not null)
         {
-            context.Response.StatusCode = StatusCodes.Status403Forbidden;
-            return;
+            var tenantId = Guid.TryParse(context.Request.RouteValues["tenantId"]?.ToString(), out var parsed) ? parsed : (Guid?)null;
+            if (!evaluator.IsAllowed(new AuthorizationRequest(requirement.Resource, requirement.Action, tenantId), []))
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                await context.Response.WriteAsJsonAsync(new { code = "ACCESS_DENIED", traceId = context.TraceIdentifier });
+                return;
+            }
         }
 
         await next(context);

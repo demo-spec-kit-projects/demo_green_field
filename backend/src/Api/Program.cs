@@ -7,16 +7,28 @@ using Infrastructure.Audit;
 using Api.ProblemDetails;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)
+	.AddOpenIdConnect(options =>
+	{
+		options.Authority = builder.Configuration["Identity:Authority"] ?? "https://idp.example";
+		options.ClientId = builder.Configuration["Identity:ClientId"] ?? "user-access-management";
+		options.ResponseType = "code";
+		options.SaveTokens = false;
+	});
+builder.Services.AddAuthorization();
 
 builder.Services.AddOptions<DatabaseOptions>()
 	.Bind(builder.Configuration.GetSection(DatabaseOptions.SectionName));
 builder.Services.AddOptions<SecurityOptions>()
 	.Bind(builder.Configuration.GetSection(SecurityOptions.SectionName));
-builder.Services.AddDbContext<AppDbContext>(options =>
+builder.Services.AddDbContext<AppDbContext>((serviceProvider, options) =>
 	options.UseNpgsql(builder.Configuration.GetConnectionString("Default")
-		?? builder.Configuration["Database:ConnectionString"]));
+		?? builder.Configuration["Database:ConnectionString"])
+		.AddInterceptors(serviceProvider.GetRequiredService<TenantScopeInterceptor>()));
 	builder.Services.AddScoped<TenantScopeContext>();
 	builder.Services.AddScoped<TenantScopeInterceptor>();
 	builder.Services.AddScoped<IdentityContext>(serviceProvider =>
@@ -29,6 +41,10 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 var app = builder.Build();
 
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseMiddleware<TenantScopeMiddleware>();
 app.UseMiddleware<ProblemDetailsMiddleware>();
 app.UseMiddleware<AuthorizationMiddleware>();
 

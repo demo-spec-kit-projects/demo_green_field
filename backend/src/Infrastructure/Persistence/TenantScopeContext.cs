@@ -23,4 +23,6 @@ public sealed class TenantScopeContext
     }
 
     public bool Includes(Guid? tenantId) => IsPlatformScope || tenantId.HasValue && tenantIds.Contains(tenantId.Value);
+
+    public string ToPostgresSetting() => string.Join(',', tenantIds);
 }

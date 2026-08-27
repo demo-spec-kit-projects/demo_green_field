@@ -287,6 +287,48 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("AuditOutbox");
                 });
 
+            modelBuilder.Entity("Infrastructure.Persistence.IdempotencyEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("OperationName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ResponseReference")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId", "OperationName", "Key")
+                        .IsUnique();
+
+                    b.ToTable("IdempotencyEntries");
+                });
+
             modelBuilder.Entity("Domain.Authorization.RoleAssignment", b =>
                 {
                     b.HasOne("Domain.Roles.Role", null)
