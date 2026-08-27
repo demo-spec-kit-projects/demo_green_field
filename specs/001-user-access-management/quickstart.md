@@ -6,7 +6,7 @@
 
 - .NET 10 SDK
 - Node.js LTS、npm
-- Docker（供 PostgreSQL、Testcontainers 與必要的 audit evidence 測試服務）
+- PostgreSQL 18 本機服務
 - 可測試的 SSO/IdP sandbox，含 MFA/re-auth stub
 
 ## Start
@@ -14,8 +14,8 @@
 ```powershell
 # Backend
  dotnet restore backend
- dotnet ef database update --project backend/src --startup-project backend/src
- dotnet run --project backend/src
+ dotnet ef database update --project backend/src/Infrastructure --startup-project backend/src/Api
+ dotnet run --project backend/src/Api
 
 # Frontend
  cd frontend

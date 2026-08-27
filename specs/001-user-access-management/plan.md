@@ -20,11 +20,11 @@
 
 **Language/Version**: Vue 3 / TypeScript 5.x；C# / .NET 10 / ASP.NET Core
 
-**Primary Dependencies**: Vue Router、Pinia（僅 session/UI 狀態）、OpenAPI client generation、ASP.NET Core、EF Core、OpenTelemetry、xUnit、FluentAssertions、Testcontainers、Playwright、Vitest、Vue Test Utils
+**Primary Dependencies**: Vue Router、Pinia（僅 session/UI 狀態）、OpenAPI client generation、ASP.NET Core、EF Core、OpenTelemetry、xUnit、FluentAssertions、Playwright、Vitest、Vue Test Utils
 
 **Storage**: PostgreSQL；EF Core relational model；transactional audit outbox；獨立 append-only/WORM-compatible audit evidence store
 
-**Testing**: Vitest/Vue Test Utils、xUnit/FluentAssertions、ASP.NET WebApplicationFactory + Testcontainers、OpenAPI contract validation、Playwright、SAST/SCA/secret scan、OWASP ZAP
+**Testing**: Vitest/Vue Test Utils、xUnit/FluentAssertions、ASP.NET WebApplicationFactory + 本機 PostgreSQL、OpenAPI contract validation、Playwright、SAST/SCA/secret scan、OWASP ZAP
 
 **Target Platform**: 瀏覽器管理後台；Linux container 上的 ASP.NET Core API；PostgreSQL
 

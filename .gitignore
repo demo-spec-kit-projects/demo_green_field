@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+bin/
+obj/
+.vs/
+.idea/
+.vscode/*.local.json
+TestResults/

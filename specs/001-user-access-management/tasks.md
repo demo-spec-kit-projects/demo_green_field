@@ -17,28 +17,28 @@ description: "Dependency-ordered implementation tasks for SaaS user access manag
 
 **Purpose**: 建立可建置、可測試、可產碼的前後端專案骨架。
 
-- [ ] T001 建立 backend/.NET 10 solution、`backend/src` 與 `backend/tests` 專案分層，驗證：`dotnet build backend` 成功；完成條件：Api/Application/Domain/Infrastructure 與 Unit/Integration/Contract 專案可被 solution 載入。
-- [ ] T002 [P] 建立 `frontend/package.json`、Vue 3 + TypeScript 應用骨架與 `frontend/src` feature module 目錄，驗證：`npm ci` 與 `npm run typecheck` 成功；完成條件：前端可啟動且 users/roles/memberships/audit 模組目錄存在。
-- [ ] T003 [P] 設定 `backend/Directory.Build.props`、`backend/.editorconfig`、`frontend/.eslintrc` 與 formatter 設定，驗證：lint/format check 通過；完成條件：CI 使用固定版本的格式與靜態檢查規則。
-- [ ] T004 [P] 建立 `backend/src/Api/openapi.yaml` 的版本化契約同步流程與 `frontend/src/shared/api/generated/` client 產碼設定，驗證：由 `specs/001-user-access-management/contracts/openapi.yaml` 產生型別且無 drift；完成條件：client request/response 型別可被前端編譯使用。
-- [ ] T005 [P] 建立 `docker-compose.yml`、`.env.example` 與 `backend/src/Infrastructure/Configuration/` 設定 binding，驗證：PostgreSQL 與測試服務可由 quickstart 指令啟動；完成條件：秘密不進入 source control，所有必要設定有明確名稱與預設安全值。
+- [X] T001 建立 backend/.NET 10 solution、`backend/src` 與 `backend/tests` 專案分層，驗證：`dotnet build backend` 成功；完成條件：Api/Application/Domain/Infrastructure 與 Unit/Integration/Contract 專案可被 solution 載入。
+- [X] T002 [P] 建立 `frontend/package.json`、Vue 3 + TypeScript 應用骨架與 `frontend/src` feature module 目錄，驗證：`npm ci` 與 `npm run typecheck` 成功；完成條件：前端可啟動且 users/roles/memberships/audit 模組目錄存在。
+- [X] T003 [P] 設定 `backend/Directory.Build.props`、`backend/.editorconfig`、`frontend/.eslintrc` 與 formatter 設定，驗證：lint/format check 通過；完成條件：CI 使用固定版本的格式與靜態檢查規則。
+- [X] T004 [P] 建立 `backend/src/Api/openapi.yaml` 的版本化契約同步流程與 `frontend/src/shared/api/generated/` client 產碼設定，驗證：由 `specs/001-user-access-management/contracts/openapi.yaml` 產生型別且無 drift；完成條件：client request/response 型別可被前端編譯使用。
+- [X] T005 [P] 建立 `.env.example` 與 `backend/src/Infrastructure/Configuration/` 設定 binding，驗證：本機 PostgreSQL 與測試服務可由 quickstart 指令啟動；完成條件：秘密不進入 source control，所有必要設定有明確名稱與預設安全值。
 
 ## Phase 2: Foundational (Blocking Prerequisites)
 
 **Purpose**: 完成所有 user story 共用的身份、租戶隔離、交易、錯誤、資料與稽核基礎；本階段完成前不得開始故事實作。
 
-- [ ] T006 建立 `backend/src/Domain/Tenancy/Tenant.cs`、`backend/src/Domain/Users/User.cs`、`backend/src/Domain/Memberships/TenantMembership.cs` 與 `backend/src/Domain/Roles/Role.cs` 基本 aggregate，驗證： domain unit tests 可建立所有合法狀態；完成條件：UUID、UTC timestamps、version、logical removal 與狀態列舉符合 `data-model.md`。
-- [ ] T007 建立 `backend/src/Domain/Authorization/Permission.cs`、`RolePermission.cs`、`RoleAssignment.cs` 與 permission dictionary，驗證：未知/重複/wildcard/互斥 permission 的 decision table 全部拒絕；完成條件：permission tuple 僅接受 resource/action/scope 的明確組合且無隱式繼承。
-- [ ] T008 [P] 建立 `backend/src/Domain/Audit/AuditEvent.cs`、`backend/src/Domain/Audit/IdempotencyRecord.cs` 與 `PendingHighRiskOperation.cs`，驗證：必要欄位與敏感欄位白名單 unit tests 通過；完成條件：事件可記錄 allowed/denied/failed、redacted before/after、hash reference 與一次性高風險 challenge。
-- [ ] T009 建立 `backend/src/Infrastructure/Persistence/AppDbContext.cs`、entity configurations 與 `backend/src/Infrastructure/Persistence/Migrations/` 初始 migration，驗證： `dotnet ef database update`、唯一索引、外鍵與 optimistic concurrency；完成條件：TenantMembership unique pair、角色/權限 scope constraints 與 logical removal 欄位均落地。
-- [ ] T010 建立 `backend/src/Infrastructure/Persistence/TenantScopeInterceptor.cs`、EF global filters 與 PostgreSQL RLS migration，驗證：租戶 A 查詢永遠無法讀取租戶 B；完成條件：repository scope 與 policy scope 雙重 default-deny，排序/分頁不能繞過隔離。
-- [ ] T011 建立 `backend/src/Infrastructure/Identity/IdentityContext.cs`、OIDC claims mapping 與 MFA capability adapter，驗證：未登入、非管理帳號與無 MFA 管理帳號均拒絕管理 API；完成條件：actor、platform/tenant/system role、MFA 與 re-auth 狀態可供 application layer 使用。
-- [ ] T012 建立 `backend/src/Application/Authorization/AuthorizationEvaluator.cs`、grantable scope evaluator 與 `backend/src/Api/Middleware/AuthorizationMiddleware.cs`，驗證： allow/deny decision table 涵蓋所有角色類型與跨租戶 target-set；完成條件：所有授予、撤銷、讀取與寫入均由 server-side policy 判斷，核心授權 coverage >= 95%。
-- [ ] T013 建立 `backend/src/Application/Common/CommandTransaction.cs`、`backend/src/Application/Common/IdempotencyService.cs` 與 `backend/src/Application/Common/ConcurrencyService.cs`，驗證：相同 key 重送只回傳相同結果、不同 payload 回 conflict、stale version 被拒絕；完成條件：idempotency record、狀態變更與 rollback 在同一交易邊界。
-- [ ] T014 建立 `backend/src/Application/Audit/AuditWriter.cs` 與 `backend/src/Infrastructure/Audit/AuditOutboxRepository.cs`，驗證：成功變更產生一筆 audit event/outbox、deny 只產生拒絕事件、audit 寫入失敗會 rollback；完成條件：所有 state-changing command 都能 fail-closed 並保留 redacted evidence。
-- [ ] T015 建立 `backend/src/Api/ProblemDetails/ProblemDetailsMiddleware.cs` 與錯誤碼目錄 `backend/src/Application/Common/ErrorCodes.cs`，驗證： 401/403/404/409/422 schema 符合 OpenAPI 且不洩漏未授權資源存在性；完成條件：前端可依 code 顯示可修正訊息，traceId 可追蹤。
-- [ ] T016 [P] 建立 `backend/tests/Unit/Fixtures/AuthorizationFixture.cs`、`backend/tests/Integration/Fixtures/TestDatabaseFixture.cs`、`frontend/tests/fixtures/` 與 IdP/MFA sandbox stub，驗證：測試可建立租戶 A/B、三類管理員與一般使用者；完成條件：所有後續 story 可重用一致 fixture，且 PostgreSQL 使用 Testcontainers。
-- [ ] T017 [P] 建立 `frontend/src/app/router.ts`、`frontend/src/app/main.ts`、`frontend/src/shared/auth/`、`frontend/src/shared/components/` 與 query/cache client，驗證：未授權頁面與 loading/error 狀態可用；完成條件：前端只作 UX gating，API server response 才是信任邊界。
+- [X] T006 建立 `backend/src/Domain/Tenancy/Tenant.cs`、`backend/src/Domain/Users/User.cs`、`backend/src/Domain/Memberships/TenantMembership.cs` 與 `backend/src/Domain/Roles/Role.cs` 基本 aggregate，驗證： domain unit tests 可建立所有合法狀態；完成條件：UUID、UTC timestamps、version、logical removal 與狀態列舉符合 `data-model.md`。
+- [X] T007 建立 `backend/src/Domain/Authorization/Permission.cs`、`RolePermission.cs`、`RoleAssignment.cs` 與 permission dictionary，驗證：未知/重複/wildcard/互斥 permission 的 decision table 全部拒絕；完成條件：permission tuple 僅接受 resource/action/scope 的明確組合且無隱式繼承。
+- [X] T008 [P] 建立 `backend/src/Domain/Audit/AuditEvent.cs`、`backend/src/Domain/Audit/IdempotencyRecord.cs` 與 `PendingHighRiskOperation.cs`，驗證：必要欄位與敏感欄位白名單 unit tests 通過；完成條件：事件可記錄 allowed/denied/failed、redacted before/after、hash reference 與一次性高風險 challenge。
+- [X] T009 建立 `backend/src/Infrastructure/Persistence/AppDbContext.cs`、entity configurations 與 `backend/src/Infrastructure/Persistence/Migrations/` 初始 migration，驗證： `dotnet ef database update`、唯一索引、外鍵與 optimistic concurrency；完成條件：TenantMembership unique pair、角色/權限 scope constraints 與 logical removal 欄位均落地。
+- [X] T010 建立 `backend/src/Infrastructure/Persistence/TenantScopeInterceptor.cs`、EF global filters 與 PostgreSQL RLS migration，驗證：租戶 A 查詢永遠無法讀取租戶 B；完成條件：repository scope 與 policy scope 雙重 default-deny，排序/分頁不能繞過隔離。
+- [X] T011 建立 `backend/src/Infrastructure/Identity/IdentityContext.cs`、OIDC claims mapping 與 MFA capability adapter，驗證：未登入、非管理帳號與無 MFA 管理帳號均拒絕管理 API；完成條件：actor、platform/tenant/system role、MFA 與 re-auth 狀態可供 application layer 使用。
+- [X] T012 建立 `backend/src/Application/Authorization/AuthorizationEvaluator.cs`、grantable scope evaluator 與 `backend/src/Api/Middleware/AuthorizationMiddleware.cs`，驗證： allow/deny decision table 涵蓋所有角色類型與跨租戶 target-set；完成條件：所有授予、撤銷、讀取與寫入均由 server-side policy 判斷，核心授權 coverage >= 95%。
+- [X] T013 建立 `backend/src/Application/Common/CommandTransaction.cs`、`backend/src/Application/Common/IdempotencyService.cs` 與 `backend/src/Application/Common/ConcurrencyService.cs`，驗證：相同 key 重送只回傳相同結果、不同 payload 回 conflict、stale version 被拒絕；完成條件：idempotency record、狀態變更與 rollback 在同一交易邊界。
+- [X] T014 建立 `backend/src/Application/Audit/AuditWriter.cs` 與 `backend/src/Infrastructure/Audit/AuditOutboxRepository.cs`，驗證：成功變更產生一筆 audit event/outbox、deny 只產生拒絕事件、audit 寫入失敗會 rollback；完成條件：所有 state-changing command 都能 fail-closed 並保留 redacted evidence。
+- [X] T015 建立 `backend/src/Api/ProblemDetails/ProblemDetailsMiddleware.cs` 與錯誤碼目錄 `backend/src/Application/Common/ErrorCodes.cs`，驗證： 401/403/404/409/422 schema 符合 OpenAPI 且不洩漏未授權資源存在性；完成條件：前端可依 code 顯示可修正訊息，traceId 可追蹤。
+- [ ] T016 [P] 建立 `backend/tests/Unit/Fixtures/AuthorizationFixture.cs`、`backend/tests/Integration/Fixtures/TestDatabaseFixture.cs`、`frontend/tests/fixtures/` 與 IdP/MFA sandbox stub，驗證：測試可建立租戶 A/B、三類管理員與一般使用者；完成條件：所有後續 story 可重用一致 fixture，且 PostgreSQL 使用本機測試資料庫。
+- [X] T017 [P] 建立 `frontend/src/app/router.ts`、`frontend/src/app/main.ts`、`frontend/src/shared/auth/`、`frontend/src/shared/components/` 與 query/cache client，驗證：未授權頁面與 loading/error 狀態可用；完成條件：前端只作 UX gating，API server response 才是信任邊界。
 - [ ] T018 建立 `backend/tests/Contract/OpenApiContractTests.cs` 與 `frontend/tests/unit/api-contract.spec.ts`，驗證：實作 endpoint/schema/status/error response 與 `contracts/openapi.yaml` 一致；完成條件：contract check 可在 CI 中阻擋 breaking drift。
 
 **Checkpoint**: `dotnet build backend`、`npm run typecheck`、初始 migration、授權 deny、tenant isolation、audit rollback 與 OpenAPI contract checks 全部通過。

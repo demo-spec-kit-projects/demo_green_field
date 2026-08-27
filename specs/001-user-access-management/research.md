@@ -44,7 +44,7 @@
 
 ## Decision: 分層測試與 Expand-Contract 交付
 
-**Rationale:** Vitest/Vue Test Utils 覆蓋 UI；xUnit 覆蓋 policy/domain；WebApplicationFactory + Testcontainers 覆蓋真實資料庫交易、隔離與 migration；OpenAPI contract 驗證前後端；Playwright 覆蓋關鍵旅程；SAST/SCA/ZAP 覆蓋安全。PR 要求核心授權 95% coverage 與所有 allow/deny 案例，release 另做 migration、restore、rollback 與效能驗證。Schema 以 expand-migrate-contract 避免不可逆 rollback。
+**Rationale:** Vitest/Vue Test Utils 覆蓋 UI；xUnit 覆蓋 policy/domain；WebApplicationFactory + 本機 PostgreSQL 覆蓋真實資料庫交易、隔離與 migration；OpenAPI contract 驗證前後端；Playwright 覆蓋關鍵旅程；SAST/SCA/ZAP 覆蓋安全。PR 要求核心授權 95% coverage 與所有 allow/deny 案例，release 另做 migration、restore、rollback 與效能驗證。Schema 以 expand-migrate-contract 避免不可逆 rollback。
 
 **Alternatives considered:** 全部 E2E 太慢且難診斷；mock DB 無法驗證 SQL/constraint/transaction；destructive down migration 可能遺失合法新資料。
 
